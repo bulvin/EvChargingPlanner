@@ -1,0 +1,10 @@
+﻿services:
+  web.api:
+    image: ${DOCKER_REGISTRY-}webapi
+    container_name: ev-charging-planner.api
+    build:
+      context: .
+      dockerfile: src/EvChargingPlanner.Api/Dockerfile
+    ports:
+      - "5227:8080"
+      - "7029:8081"

@@ -1,0 +1,10 @@
+<Solution>
+  <Folder Name="/Solution Items/">
+    <File Path=".dockerignore" />
+    <File Path="compose.override.yaml" />
+    <File Path="compose.yaml" />
+  </Folder>
+  <Folder Name="/src/">
+    <Project Path="src/EvChargingPlanner.Api/EvChargingPlanner.Api.csproj" />
+  </Folder>
+</Solution>
