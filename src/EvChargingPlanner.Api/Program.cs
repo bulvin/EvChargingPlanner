@@ -1,3 +1,7 @@
+using EvChargingPlanner.Api.Common.Extensions;
+using EvChargingPlanner.Api.Data;
+using EvChargingPlanner.Api.Features.GetChargers;
+using Microsoft.EntityFrameworkCore;
 using EvChargingPlanner.Api.Features.FindBestChargingWindow;
 using EvChargingPlanner.Api.Features.GetGenerationMix;
 using Refit;
@@ -6,6 +10,13 @@ using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
+builder.Services.AddDbContext<PlannerDbContext>(options =>
+{
+    options.UseNpgsql(builder.Configuration.GetConnectionString("Planner"));
+    if (builder.Environment.IsDevelopment())
+        options.UseSeeding((context, _) => DevelopmentSeed.Apply((PlannerDbContext)context));
+});
+builder.Services.AddScoped<GetChargers>();
 builder.Services.AddOpenApi();
 builder.Services.AddRefitClient<ICarbonIntensityApi>()
     .ConfigureHttpClient(client => client.BaseAddress = new Uri("https://api.carbonintensity.org.uk"));
@@ -19,6 +30,8 @@ var app = builder.Build();
 
 if (app.Environment.IsDevelopment())
 {
+    app.ApplyMigrations();
+
     app.MapOpenApi();
     app.MapScalarApiReference();
 }
@@ -36,5 +49,8 @@ app.MapGet("/best-charging-window", async (int chargingHours, FindBestChargingWi
     var result = await query.Handle(chargingHours, cancellationToken);
     return Results.Ok(result);
 });
+
+app.MapGet("/chargers", (GetChargers query, CancellationToken cancellationToken) =>
+    query.Handle(cancellationToken));
 
 app.Run();
