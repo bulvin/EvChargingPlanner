@@ -1,3 +1,5 @@
+using EvChargingPlanner.Api.Features.Booking;
+using FluentValidation;
 using EvChargingPlanner.Api.Common.Extensions;
 using EvChargingPlanner.Api.Data;
 using EvChargingPlanner.Api.Features.GetChargers;
@@ -17,6 +19,8 @@ builder.Services.AddDbContext<PlannerDbContext>(options =>
         options.UseSeeding((context, _) => DevelopmentSeed.Apply((PlannerDbContext)context));
 });
 builder.Services.AddScoped<GetChargers>();
+builder.Services.AddScoped<Booking>();
+builder.Services.AddScoped<IValidator<BookingRequest>, BookingValidator>();
 builder.Services.AddOpenApi();
 builder.Services.AddRefitClient<ICarbonIntensityApi>()
     .ConfigureHttpClient(client => client.BaseAddress = new Uri("https://api.carbonintensity.org.uk"));
@@ -52,5 +56,26 @@ app.MapGet("/best-charging-window", async (int chargingHours, FindBestChargingWi
 
 app.MapGet("/chargers", (GetChargers query, CancellationToken cancellationToken) =>
     query.Handle(cancellationToken));
+
+app.MapPost("/bookings", async Task<IResult> (BookingRequest request, Booking booking,
+    IValidator<BookingRequest> validator, CancellationToken cancellationToken) =>
+{
+    var validation = await validator.ValidateAsync(request, cancellationToken);
+    if (!validation.IsValid)
+        return Results.ValidationProblem(validation.ToDictionary());
+
+    try
+    {
+        var reservation = await booking.Handle(request, cancellationToken);
+        return reservation is null ? Results.NotFound() : Results.Created((string?)null, reservation);
+    }
+    catch (BookingConflictException exception)
+    {
+        return Results.Problem(
+            statusCode: StatusCodes.Status409Conflict,
+            title: "Reservation conflict",
+            detail: exception.Message);
+    }
+}).ProducesProblem(StatusCodes.Status409Conflict);
 
 app.Run();

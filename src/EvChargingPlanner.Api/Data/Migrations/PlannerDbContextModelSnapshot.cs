@@ -16,7 +16,7 @@ partial class PlannerDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261203213144_InitialCreate";
+    public override string LastMigrationId => "20261203214444_CreateReservations";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -47,6 +47,47 @@ partial class PlannerDbContextModelSnapshot : ModelSnapshot
                 b.HasKey("Id");
 
                 b.ToTable("chargers");
+            });
+
+        modelBuilder.Entity("EvChargingPlanner.Api.Data.Reservation", b =>
+            {
+                b.Property<Guid>("Id")
+                    .ValueGeneratedOnAdd()
+                    .HasColumnType("uuid")
+                    .HasColumnName("id");
+
+                b.Property<Guid>("ChargerId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("charger_id");
+
+                b.Property<int>("DurationHours")
+                    .HasColumnType("integer")
+                    .HasColumnName("duration_hours");
+
+                b.Property<DateTimeOffset>("StartsAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("starts_at");
+
+                b.Property<Guid>("UserId")
+                    .HasColumnType("uuid")
+                    .HasColumnName("user_id");
+
+                b.HasKey("Id");
+
+                b.HasIndex("ChargerId");
+
+                b.ToTable("reservations");
+            });
+
+        modelBuilder.Entity("EvChargingPlanner.Api.Data.Reservation", b =>
+            {
+                b.HasOne("EvChargingPlanner.Api.Data.Charger", "Charger")
+                    .WithMany()
+                    .HasForeignKey("ChargerId")
+                    .OnDelete(DeleteBehavior.Restrict)
+                    .IsRequired();
+
+                b.Navigation("Charger");
             });
 #pragma warning restore 612, 618
     }
