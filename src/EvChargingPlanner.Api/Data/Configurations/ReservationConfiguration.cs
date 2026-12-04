@@ -15,6 +15,7 @@ public class ReservationConfiguration : IEntityTypeConfiguration<Reservation>
         builder.Property(r => r.UserId).HasColumnName("user_id");
         builder.Property(r => r.StartsAt).HasColumnName("starts_at");
         builder.Property(r => r.DurationHours).HasColumnName("duration_hours");
+        builder.Property(r => r.CancelledAt).HasColumnName("cancelled_at");
         builder.HasOne<ApplicationUser>()
             .WithMany()
             .HasForeignKey(r => r.UserId)

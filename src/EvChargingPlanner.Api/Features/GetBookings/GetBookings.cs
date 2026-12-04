@@ -4,7 +4,7 @@ using Microsoft.EntityFrameworkCore;
 namespace EvChargingPlanner.Api.Features.GetBookings;
 
 public record BookingResponse(Guid Id, DateTimeOffset StartsAt, DateTimeOffset EndsAt, int DurationHours,
-    Guid ChargerId, string ChargerName, string Location);
+    Guid ChargerId, string ChargerName, string Location, DateTimeOffset? CancelledAt);
 public record GetBookingsResponse(List<BookingResponse> Items, int Page, int PageSize, int TotalCount)
 {
     public bool HasNextPage => (long)Page * PageSize < TotalCount;
@@ -26,7 +26,7 @@ public class GetBookings(PlannerDbContext db)
             .Skip((int)offset)
             .Take(pageSize)
             .Select(r => new BookingResponse(r.Id, r.StartsAt, r.StartsAt.AddHours(r.DurationHours),
-                r.DurationHours, r.ChargerId, r.Charger.Name, r.Charger.Location))
+                r.DurationHours, r.ChargerId, r.Charger.Name, r.Charger.Location, r.CancelledAt))
             .ToListAsync(cancellationToken);
 
         return new GetBookingsResponse(items, page, pageSize, totalCount);

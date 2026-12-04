@@ -8,4 +8,5 @@ public class Reservation
     public Guid UserId { get; set; }
     public DateTimeOffset StartsAt { get; set; }
     public int DurationHours { get; set; }
+    public DateTimeOffset? CancelledAt { get; set; }
 }

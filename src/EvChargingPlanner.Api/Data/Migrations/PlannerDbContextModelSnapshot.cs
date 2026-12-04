@@ -16,7 +16,7 @@ partial class PlannerDbContextModelSnapshot : ModelSnapshot
     // If you encounter a merge conflict in the line below, it means you need to
     // discard one of the migration branches and recreate its migrations on top of
     // the other branch. See https://aka.ms/efcore-docs-migrations-conflicts for more info.
-    public override string LastMigrationId => "20261204112337_AddAccounts";
+    public override string LastMigrationId => "20261204205414_AddReservationCancellation";
 
     protected override void BuildModel(ModelBuilder modelBuilder)
     {
@@ -124,6 +124,10 @@ partial class PlannerDbContextModelSnapshot : ModelSnapshot
                     .ValueGeneratedOnAdd()
                     .HasColumnType("uuid")
                     .HasColumnName("id");
+
+                b.Property<DateTimeOffset?>("CancelledAt")
+                    .HasColumnType("timestamp with time zone")
+                    .HasColumnName("cancelled_at");
 
                 b.Property<Guid>("ChargerId")
                     .HasColumnType("uuid")

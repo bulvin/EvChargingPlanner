@@ -19,6 +19,7 @@ public class Booking(PlannerDbContext db)
 
         var overlapsExistingReservation = await db.Reservations.AnyAsync(
             reservation => reservation.ChargerId == request.ChargerId
+                && reservation.CancelledAt == null
                 && reservation.StartsAt < endsAt
                 && reservation.StartsAt.AddHours(reservation.DurationHours) > startsAt,
             cancellationToken);
