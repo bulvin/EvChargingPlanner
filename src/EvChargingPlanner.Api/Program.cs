@@ -6,6 +6,7 @@ using EvChargingPlanner.Api.Features.Booking;
 using EvChargingPlanner.Api.Common.Extensions;
 using EvChargingPlanner.Api.Data;
 using EvChargingPlanner.Api.Features.GetChargers;
+using EvChargingPlanner.Api.Features.GetBookings;
 using Microsoft.EntityFrameworkCore;
 using EvChargingPlanner.Api.Features.FindBestChargingWindow;
 using EvChargingPlanner.Api.Features.GetGenerationMix;
@@ -30,6 +31,7 @@ builder.Services
     .AddGetProfile()
     .AddGetChargers()
     .AddBooking()
+    .AddGetBookings()
     .AddGetGenerationMix()
     .AddFindBestChargingWindow();
 
@@ -59,5 +61,7 @@ app.MapGetGenerationMix();
 app.MapFindBestChargingWindow();
 app.MapGetChargers();
 app.MapBooking();
+app.MapGetBookings();
 
 app.Run();
+

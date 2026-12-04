@@ -16,7 +16,7 @@ public static class FindBestChargingWindowEndpoint
 
     public static void MapFindBestChargingWindow(this IEndpointRouteBuilder endpoints)
     {
-        endpoints.MapGet("/best-charging-window", async Task<IResult> (FindBestChargingWindowRequest request, FindBestChargingWindow query, IValidator<FindBestChargingWindowRequest> validator, CancellationToken cancellationToken = default) =>
+        endpoints.MapGet("/best-charging-window", async Task<IResult> ([AsParameters] FindBestChargingWindowRequest request, FindBestChargingWindow query, IValidator<FindBestChargingWindowRequest> validator, CancellationToken cancellationToken = default) =>
         {
             var validation = await validator.ValidateAsync(request, cancellationToken);
             if (!validation.IsValid)
