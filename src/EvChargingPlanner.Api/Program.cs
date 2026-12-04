@@ -1,3 +1,4 @@
+using System.Security.Claims;
 using EvChargingPlanner.Api.Features.GetProfile;
 using EvChargingPlanner.Api.Features.Login;
 using EvChargingPlanner.Api.Features.Register;
@@ -112,14 +113,14 @@ app.MapGet("/best-charging-window", async Task<IResult> (int chargingHours, Find
 app.MapGet("/chargers", (GetChargers query, CancellationToken cancellationToken) =>
     query.Handle(cancellationToken));
 
-app.MapPost("/bookings", async Task<IResult> (BookingRequest request, Booking booking,
+app.MapPost("/bookings", async Task<IResult> (BookingRequest request, Booking booking, ClaimsPrincipal user,
     IValidator<BookingRequest> validator, CancellationToken cancellationToken) =>
 {
     var validation = await validator.ValidateAsync(request, cancellationToken);
     if (!validation.IsValid)
         return Results.ValidationProblem(validation.ToDictionary());
 
-    var result = await booking.Handle(request, cancellationToken);
+    var result = await booking.Handle(request, user, cancellationToken);
     return result switch
     {
         BookingCreated created => Results.Created((string?)null, created.ReservationId),
@@ -133,6 +134,8 @@ app.MapPost("/bookings", async Task<IResult> (BookingRequest request, Booking bo
             detail: conflict.Description)
     };
 })
+    .RequireAuthorization()
+    .Produces(StatusCodes.Status401Unauthorized)
     .Produces<Guid>(StatusCodes.Status201Created)
     .ProducesValidationProblem()
     .ProducesProblem(StatusCodes.Status404NotFound)

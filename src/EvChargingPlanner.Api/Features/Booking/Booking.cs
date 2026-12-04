@@ -1,17 +1,18 @@
+using System.Security.Claims;
 using EvChargingPlanner.Api.Data;
+using EvChargingPlanner.Api.Services.Authentication;
 using Microsoft.EntityFrameworkCore;
 
 namespace EvChargingPlanner.Api.Features.Booking;
 
 public record BookingRequest(Guid ChargerId, DateTimeOffset StartsAt, int DurationHours);
 
-
 public class Booking(PlannerDbContext db)
 {
-    private static readonly Guid TemporaryUserId = Guid.Parse("96bf3bf8-0687-400f-992e-99eabc8b68aa");
-
-    public async Task<BookingResult> Handle(BookingRequest request, CancellationToken cancellationToken)
+    public async Task<BookingResult> Handle(BookingRequest request, ClaimsPrincipal user, CancellationToken cancellationToken)
     {
+        var userId = user.GetUserId();
+
         if (!await db.Chargers.AnyAsync(c => c.Id == request.ChargerId, cancellationToken))
             return new ChargerNotFound(request.ChargerId);
 
@@ -32,7 +33,7 @@ public class Booking(PlannerDbContext db)
             ChargerId = request.ChargerId,
             StartsAt = startsAt,
             DurationHours = request.DurationHours,
-            UserId = TemporaryUserId
+            UserId = userId
         };
         db.Reservations.Add(reservation);
         await db.SaveChangesAsync(cancellationToken);
