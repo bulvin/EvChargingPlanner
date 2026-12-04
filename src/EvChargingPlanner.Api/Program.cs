@@ -1,3 +1,4 @@
+using EvChargingPlanner.Api.Features.Register;
 using EvChargingPlanner.Api.Services.Authentication;
 using EvChargingPlanner.Api.Features.Booking;
 using FluentValidation;
@@ -20,6 +21,7 @@ builder.Services.AddDbContext<PlannerDbContext>(options =>
         options.UseSeeding((context, _) => DevelopmentSeed.Apply((PlannerDbContext)context));
 });
 builder.Services.AddAccountAuthentication(builder.Configuration);
+builder.Services.AddRegister();
 builder.Services.AddScoped<GetChargers>();
 builder.Services.AddScoped<Booking>();
 builder.Services.AddScoped<IValidator<BookingRequest>, BookingValidator>();
@@ -44,6 +46,7 @@ if (app.Environment.IsDevelopment())
 
 app.UseAuthentication();
 app.UseAuthorization();
+app.MapRegister();
 
 app.MapGet("/", () => "EvChargingPlanner API works!");
 app.MapGet("/generation-mix", async Task<IResult> (GetGenerationMix query, CancellationToken cancellationToken = default) =>
