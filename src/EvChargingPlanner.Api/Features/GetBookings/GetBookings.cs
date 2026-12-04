@@ -23,6 +23,7 @@ public class GetBookings(PlannerDbContext db)
 
         var items = await reservations
             .OrderByDescending(r => r.StartsAt)
+            .ThenBy(r => r.Id)
             .Skip((int)offset)
             .Take(pageSize)
             .Select(r => new BookingResponse(r.Id, r.StartsAt, r.StartsAt.AddHours(r.DurationHours),

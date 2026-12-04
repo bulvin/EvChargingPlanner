@@ -7,4 +7,7 @@
   <Folder Name="/src/">
     <Project Path="src/EvChargingPlanner.Api/EvChargingPlanner.Api.csproj" />
   </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/EvChargingPlanner.Api.Tests/EvChargingPlanner.Api.Tests.csproj" />
+  </Folder>
 </Solution>
