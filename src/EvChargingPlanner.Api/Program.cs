@@ -1,3 +1,4 @@
+using EvChargingPlanner.Api.Features.GetProfile;
 using EvChargingPlanner.Api.Features.Login;
 using EvChargingPlanner.Api.Features.Register;
 using EvChargingPlanner.Api.Services.Authentication;
@@ -24,6 +25,7 @@ builder.Services.AddDbContext<PlannerDbContext>(options =>
 builder.Services.AddAccountAuthentication(builder.Configuration);
 builder.Services.AddRegister();
 builder.Services.AddLogin();
+builder.Services.AddGetProfile();
 builder.Services.AddScoped<GetChargers>();
 builder.Services.AddScoped<Booking>();
 builder.Services.AddScoped<IValidator<BookingRequest>, BookingValidator>();
@@ -48,6 +50,7 @@ if (app.Environment.IsDevelopment())
 
 app.UseAuthentication();
 app.UseAuthorization();
+app.MapGetProfile();
 app.MapLogin();
 app.MapRegister();
 
