@@ -15,6 +15,10 @@ public class ReservationConfiguration : IEntityTypeConfiguration<Reservation>
         builder.Property(r => r.UserId).HasColumnName("user_id");
         builder.Property(r => r.StartsAt).HasColumnName("starts_at");
         builder.Property(r => r.DurationHours).HasColumnName("duration_hours");
+        builder.HasOne<ApplicationUser>()
+            .WithMany()
+            .HasForeignKey(r => r.UserId)
+            .OnDelete(DeleteBehavior.Restrict);
         builder.HasOne(r => r.Charger)
             .WithMany()
             .HasForeignKey(r => r.ChargerId)

@@ -1,8 +1,9 @@
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore;
 
 namespace EvChargingPlanner.Api.Data;
 
-public class PlannerDbContext(DbContextOptions<PlannerDbContext> options) : DbContext(options)
+public class PlannerDbContext(DbContextOptions<PlannerDbContext> options) : IdentityUserContext<ApplicationUser, Guid>(options)
 {
     public DbSet<Charger> Chargers => Set<Charger>();
 
@@ -10,6 +11,7 @@ public class PlannerDbContext(DbContextOptions<PlannerDbContext> options) : DbCo
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        base.OnModelCreating(modelBuilder);
         modelBuilder.ApplyConfigurationsFromAssembly(typeof(PlannerDbContext).Assembly);
     }
 }
