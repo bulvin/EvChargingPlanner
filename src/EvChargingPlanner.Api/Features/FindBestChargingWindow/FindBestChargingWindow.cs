@@ -8,9 +8,6 @@ public class FindBestChargingWindow(CarbonIntensityService service, TimeProvider
 
     public async Task<FindBestChargingWindowResult> Handle(int chargingHours, CancellationToken ct = default)
     {
-        if (chargingHours is < 1 or > 6)
-            return new InvalidChargingDuration(chargingHours);
-
         var todayUtc = new DateTimeOffset(timeProvider.GetUtcNow().UtcDateTime.Date, TimeSpan.Zero);
 
         var from = todayUtc.AddDays(1);

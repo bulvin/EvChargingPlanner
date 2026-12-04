@@ -4,18 +4,12 @@ namespace EvChargingPlanner.Api.Features.FindBestChargingWindow;
 
 public union FindBestChargingWindowResult(
     BestChargingWindowResponse,
-    InvalidChargingDuration,
     ChargingWindowUnavailable,
     CarbonIntensityErrorResponse,
     CarbonIntensityUnavailable);
 
 public record BestChargingWindowResponse(DateTimeOffset From, DateTimeOffset To, decimal AverageCleanEnergyShare);
 
-public record InvalidChargingDuration(int ChargingHours)
-{
-    public const string Title = "Invalid charging duration";
-    public string Description => $"Charging duration must be between 1 and 6 whole hours. Received: {ChargingHours}.";
-}
 
 public record ChargingWindowUnavailable(int ChargingHours)
 {
