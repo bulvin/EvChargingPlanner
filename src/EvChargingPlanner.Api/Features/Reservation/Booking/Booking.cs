@@ -3,7 +3,7 @@ using EvChargingPlanner.Api.Data;
 using EvChargingPlanner.Api.Services.Authentication;
 using Microsoft.EntityFrameworkCore;
 
-namespace EvChargingPlanner.Api.Features.Booking;
+namespace EvChargingPlanner.Api.Features.Reservation.Booking;
 
 public class Booking(PlannerDbContext db)
 {
@@ -27,7 +27,7 @@ public class Booking(PlannerDbContext db)
         if (overlapsExistingReservation)
             return new BookingTimeConflict(request.ChargerId);
 
-        var reservation = new Reservation
+        var reservation = new EvChargingPlanner.Api.Data.Reservation
         {
             ChargerId = request.ChargerId,
             StartsAt = startsAt,

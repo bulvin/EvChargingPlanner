@@ -1,4 +1,4 @@
-namespace EvChargingPlanner.Api.Features.Booking;
+namespace EvChargingPlanner.Api.Features.Reservation.Booking;
 
 public union BookingResult(BookingCreated, ChargerNotFound, BookingTimeConflict);
 

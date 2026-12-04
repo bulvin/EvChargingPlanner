@@ -1,6 +1,6 @@
 using FluentValidation;
 
-namespace EvChargingPlanner.Api.Features.Login;
+namespace EvChargingPlanner.Api.Features.User.Login;
 
 public record LoginRequest(string? Email, string? Password);
 

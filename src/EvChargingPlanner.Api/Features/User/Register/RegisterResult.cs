@@ -1,4 +1,4 @@
-namespace EvChargingPlanner.Api.Features.Register;
+namespace EvChargingPlanner.Api.Features.User.Register;
 
 public union RegisterResult(RegisterResponse, DuplicateEmail, InvalidRegistration);
 

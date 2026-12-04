@@ -1,6 +1,6 @@
 using FluentValidation;
 
-namespace EvChargingPlanner.Api.Features.Register;
+namespace EvChargingPlanner.Api.Features.User.Register;
 
 public class RegisterValidator : AbstractValidator<RegisterRequest>
 {

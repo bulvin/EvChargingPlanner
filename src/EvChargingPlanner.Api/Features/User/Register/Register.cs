@@ -3,7 +3,7 @@ using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 using Npgsql;
 
-namespace EvChargingPlanner.Api.Features.Register;
+namespace EvChargingPlanner.Api.Features.User.Register;
 
 public class Register(UserManager<ApplicationUser> users)
 {

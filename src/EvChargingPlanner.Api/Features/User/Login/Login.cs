@@ -3,7 +3,7 @@ using EvChargingPlanner.Api.Services.Authentication;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.Extensions.Options;
 
-namespace EvChargingPlanner.Api.Features.Login;
+namespace EvChargingPlanner.Api.Features.User.Login;
 
 public class Login(UserManager<ApplicationUser> users, SignInManager<ApplicationUser> signIn, ITokenProvider tokens, IOptions<JwtSettings> jwt)
 {

@@ -2,7 +2,7 @@ using System.Security.Claims;
 using EvChargingPlanner.Api.Services.Authentication;
 using FluentValidation;
 
-namespace EvChargingPlanner.Api.Features.GetBookings;
+namespace EvChargingPlanner.Api.Features.Reservation.GetBookings;
 
 public record GetBookingsRequest(int Page = 1, int PageSize = 20);
 

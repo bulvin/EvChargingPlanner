@@ -1,4 +1,4 @@
-namespace EvChargingPlanner.Api.Features.GetProfile;
+namespace EvChargingPlanner.Api.Features.User.GetProfile;
 
 public union GetProfileResult(GetProfileResponse, ProfileUserNotFound);
 

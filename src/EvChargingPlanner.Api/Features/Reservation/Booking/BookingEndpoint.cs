@@ -1,7 +1,7 @@
 using System.Security.Claims;
 using FluentValidation;
 
-namespace EvChargingPlanner.Api.Features.Booking;
+namespace EvChargingPlanner.Api.Features.Reservation.Booking;
 
 public record BookingRequest(Guid ChargerId, DateTimeOffset StartsAt, int DurationHours);
 

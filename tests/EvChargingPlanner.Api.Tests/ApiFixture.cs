@@ -1,8 +1,8 @@
+using EvChargingPlanner.Api.Features.User.Register;
 using System.Net;
 using System.Net.Http.Headers;
 using EvChargingPlanner.Api.Data;
-using EvChargingPlanner.Api.Features.Login;
-using EvChargingPlanner.Api.Features.Register;
+using EvChargingPlanner.Api.Features.User.Login;
 using EvChargingPlanner.Api.Services.CarbonIntensity;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Refit;

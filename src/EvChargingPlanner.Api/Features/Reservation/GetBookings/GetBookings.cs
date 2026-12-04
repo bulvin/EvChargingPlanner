@@ -1,7 +1,7 @@
 using EvChargingPlanner.Api.Data;
 using Microsoft.EntityFrameworkCore;
 
-namespace EvChargingPlanner.Api.Features.GetBookings;
+namespace EvChargingPlanner.Api.Features.Reservation.GetBookings;
 
 public record BookingResponse(Guid Id, DateTimeOffset StartsAt, DateTimeOffset EndsAt, int DurationHours,
     Guid ChargerId, string ChargerName, string Location, DateTimeOffset? CancelledAt);

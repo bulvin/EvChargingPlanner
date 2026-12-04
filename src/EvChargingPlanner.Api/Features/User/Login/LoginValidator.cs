@@ -1,6 +1,6 @@
 using FluentValidation;
 
-namespace EvChargingPlanner.Api.Features.Login;
+namespace EvChargingPlanner.Api.Features.User.Login;
 
 public class LoginValidator : AbstractValidator<LoginRequest>
 {

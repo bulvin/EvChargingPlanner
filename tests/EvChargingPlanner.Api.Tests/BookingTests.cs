@@ -1,9 +1,9 @@
+using EvChargingPlanner.Api.Features.User.Register;
 using System.Net;
 using EvChargingPlanner.Api.Data;
-using EvChargingPlanner.Api.Features.Booking;
-using EvChargingPlanner.Api.Features.GetBookings;
-using EvChargingPlanner.Api.Features.Login;
-using EvChargingPlanner.Api.Features.Register;
+using EvChargingPlanner.Api.Features.Reservation.Booking;
+using EvChargingPlanner.Api.Features.Reservation.GetBookings;
+using EvChargingPlanner.Api.Features.User.Login;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 

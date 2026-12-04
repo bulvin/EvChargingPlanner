@@ -1,7 +1,7 @@
 using System.Security.Claims;
 using EvChargingPlanner.Api.Services.Authentication;
 
-namespace EvChargingPlanner.Api.Features.GetProfile;
+namespace EvChargingPlanner.Api.Features.User.GetProfile;
 
 public static class GetProfileEndpoint
 {

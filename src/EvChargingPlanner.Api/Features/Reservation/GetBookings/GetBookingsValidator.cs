@@ -1,6 +1,6 @@
 using FluentValidation;
 
-namespace EvChargingPlanner.Api.Features.GetBookings;
+namespace EvChargingPlanner.Api.Features.Reservation.GetBookings;
 
 public class GetBookingsValidator : AbstractValidator<GetBookingsRequest>
 {

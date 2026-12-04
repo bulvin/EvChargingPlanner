@@ -1,7 +1,7 @@
 using EvChargingPlanner.Api.Data;
 using Microsoft.EntityFrameworkCore;
 
-namespace EvChargingPlanner.Api.Features.CancelBooking;
+namespace EvChargingPlanner.Api.Features.Reservation.CancelBooking;
 
 public union CancelBookingResult(BookingCancelled, BookingNotFound, BookingAlreadyStarted);
 public record BookingCancelled;

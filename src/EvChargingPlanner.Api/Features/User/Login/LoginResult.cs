@@ -1,4 +1,4 @@
-namespace EvChargingPlanner.Api.Features.Login;
+namespace EvChargingPlanner.Api.Features.User.Login;
 
 public union LoginResult(LoginResponse, InvalidCredentials);
 

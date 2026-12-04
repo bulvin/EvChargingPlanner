@@ -1,7 +1,7 @@
 using System.Security.Claims;
 using EvChargingPlanner.Api.Services.Authentication;
 
-namespace EvChargingPlanner.Api.Features.CancelBooking;
+namespace EvChargingPlanner.Api.Features.Reservation.CancelBooking;
 
 public static class CancelBookingEndpoint
 {

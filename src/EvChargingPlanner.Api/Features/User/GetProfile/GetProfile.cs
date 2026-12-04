@@ -1,7 +1,7 @@
 using EvChargingPlanner.Api.Data;
 using Microsoft.AspNetCore.Identity;
 
-namespace EvChargingPlanner.Api.Features.GetProfile;
+namespace EvChargingPlanner.Api.Features.User.GetProfile;
 
 public class GetProfile(UserManager<ApplicationUser> users)
 {
