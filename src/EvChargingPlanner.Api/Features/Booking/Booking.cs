@@ -10,10 +10,10 @@ public class Booking(PlannerDbContext db)
 {
     private static readonly Guid TemporaryUserId = Guid.Parse("96bf3bf8-0687-400f-992e-99eabc8b68aa");
 
-    public async Task<Guid?> Handle(BookingRequest request, CancellationToken cancellationToken)
+    public async Task<BookingResult> Handle(BookingRequest request, CancellationToken cancellationToken)
     {
         if (!await db.Chargers.AnyAsync(c => c.Id == request.ChargerId, cancellationToken))
-            return null;
+            return new ChargerNotFound(request.ChargerId);
 
         var startsAt = request.StartsAt.ToUniversalTime();
         var endsAt = startsAt.AddHours(request.DurationHours);
@@ -25,7 +25,7 @@ public class Booking(PlannerDbContext db)
             cancellationToken);
 
         if (overlapsExistingReservation)
-            throw new BookingConflictException();
+            return new BookingTimeConflict(request.ChargerId);
 
         var reservation = new Reservation
         {
@@ -36,6 +36,6 @@ public class Booking(PlannerDbContext db)
         };
         db.Reservations.Add(reservation);
         await db.SaveChangesAsync(cancellationToken);
-        return reservation.Id;
+        return new BookingCreated(reservation.Id);
     }
 }

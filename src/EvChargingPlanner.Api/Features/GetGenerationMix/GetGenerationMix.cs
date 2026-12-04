@@ -2,10 +2,6 @@ using EvChargingPlanner.Api.Services.CarbonIntensity;
 
 namespace EvChargingPlanner.Api.Features.GetGenerationMix;
 
-public record DailyGenerationMix(DateOnly Date, Dictionary<string, decimal> Averages, decimal? CleanEnergyShare);
-
-public record GetGenerationMixResult(List<DailyGenerationMix> Days);
-
 public class GetGenerationMix(CarbonIntensityService service, TimeProvider timeProvider)
 {
     private static readonly HashSet<string> CleanFuels = ["biomass", "nuclear", "hydro", "wind", "solar"];
@@ -16,7 +12,14 @@ public class GetGenerationMix(CarbonIntensityService service, TimeProvider timeP
         var from = new DateTimeOffset(timeProvider.GetUtcNow().UtcDateTime.Date, TimeSpan.Zero);
         var to = from.AddDays(RangeOfDays);
         
-        var intervals = await service.GetGeneration(from, to, ct);
+        var generation = await service.GetGeneration(from, to, ct);
+        if (generation is CarbonIntensityErrorResponse errorResponse)
+            return errorResponse;
+
+        if (generation is not GenerationResponse forecast)
+            return new CarbonIntensityUnavailable();
+
+        var intervals = forecast.Generations;
 
         Dictionary<DateOnly, int> intervalCountPerDay = new();
         Dictionary<DateOnly, Dictionary<string, decimal>> sumsPerDayAndFuel = new();
@@ -69,6 +72,6 @@ public class GetGenerationMix(CarbonIntensityService service, TimeProvider timeP
             days.Add(new DailyGenerationMix(date, averages, Math.Round(cleanEnergyShare, 1)));
         }
 
-        return new GetGenerationMixResult(days);
+        return new GetGenerationMixResponse(days);
     }
 }

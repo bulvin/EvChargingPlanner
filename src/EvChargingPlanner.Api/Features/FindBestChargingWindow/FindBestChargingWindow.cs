@@ -2,16 +2,14 @@ using EvChargingPlanner.Api.Services.CarbonIntensity;
 
 namespace EvChargingPlanner.Api.Features.FindBestChargingWindow;
 
-public record BestChargingWindowResult(DateTimeOffset From, DateTimeOffset To, decimal AverageCleanEnergyShare);
-
 public class FindBestChargingWindow(CarbonIntensityService service, TimeProvider timeProvider)
 {
     private static readonly HashSet<string> CleanFuels = ["biomass", "nuclear", "hydro", "wind", "solar"];
 
-    public async Task<BestChargingWindowResult> Handle(int chargingHours, CancellationToken ct = default)
+    public async Task<FindBestChargingWindowResult> Handle(int chargingHours, CancellationToken ct = default)
     {
-        ArgumentOutOfRangeException.ThrowIfLessThan(chargingHours, 1);
-        ArgumentOutOfRangeException.ThrowIfGreaterThan(chargingHours, 6);
+        if (chargingHours is < 1 or > 6)
+            return new InvalidChargingDuration(chargingHours);
 
         var todayUtc = new DateTimeOffset(timeProvider.GetUtcNow().UtcDateTime.Date, TimeSpan.Zero);
 
@@ -19,7 +17,14 @@ public class FindBestChargingWindow(CarbonIntensityService service, TimeProvider
         var to   = from.AddDays(2);
         var intervalsNeeded = chargingHours * 2;
 
-        var forecastIntervals = await service.GetGeneration(from, to, ct);
+        var generation = await service.GetGeneration(from, to, ct);
+        if (generation is CarbonIntensityErrorResponse errorResponse)
+            return errorResponse;
+
+        if (generation is not GenerationResponse forecast)
+            return new CarbonIntensityUnavailable();
+
+        var forecastIntervals = forecast.Generations;
         var cleanEnergySharePerInterval = new decimal[forecastIntervals.Count];
 
         for (var intervalIndex = 0; intervalIndex < forecastIntervals.Count; intervalIndex++)
@@ -63,12 +68,11 @@ public class FindBestChargingWindow(CarbonIntensityService service, TimeProvider
         }
 
         if (bestWindowStartIndex == -1)
-            throw new InvalidOperationException(
-                "The forecast does not contain a complete charging window.");
+            return new ChargingWindowUnavailable(chargingHours);
 
         var bestWindowEndIndex = bestWindowStartIndex + intervalsNeeded - 1;
 
-        return new BestChargingWindowResult(
+        return new BestChargingWindowResponse(
             forecastIntervals[bestWindowStartIndex].From,
             forecastIntervals[bestWindowEndIndex].To,
             Math.Round(bestWindowCleanEnergySum / intervalsNeeded, 1));

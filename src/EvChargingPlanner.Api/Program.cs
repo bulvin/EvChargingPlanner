@@ -41,18 +41,59 @@ if (app.Environment.IsDevelopment())
 }
 
 app.MapGet("/", () => "EvChargingPlanner API works!");
-app.MapGet("/generation-mix", async (GetGenerationMix query, CancellationToken cancellationToken = default) =>
+app.MapGet("/generation-mix", async Task<IResult> (GetGenerationMix query, CancellationToken cancellationToken = default) =>
 {
     var generation = await query.Handle(cancellationToken);
    
-    return Results.Ok(generation);
-});
+    return generation switch
+    {
+        GetGenerationMixResponse result => Results.Ok(result),
+        CarbonIntensityErrorResponse errorResponse => Results.Problem(
+            statusCode: errorResponse.StatusCode == System.Net.HttpStatusCode.BadRequest
+                ? StatusCodes.Status400BadRequest
+                : StatusCodes.Status502BadGateway,
+            title: errorResponse.Error.Code,
+            detail: errorResponse.Error.Message),
+        CarbonIntensityUnavailable error => Results.Problem(
+            statusCode: StatusCodes.Status502BadGateway,
+            title: CarbonIntensityUnavailable.Title,
+            detail: error.Description)
+    };
+})
+    .Produces<GetGenerationMixResponse>()
+    .ProducesProblem(StatusCodes.Status400BadRequest)
+    .ProducesProblem(StatusCodes.Status502BadGateway);
 
-app.MapGet("/best-charging-window", async (int chargingHours, FindBestChargingWindow query, CancellationToken cancellationToken = default) =>
+app.MapGet("/best-charging-window", async Task<IResult> (int chargingHours, FindBestChargingWindow query, CancellationToken cancellationToken = default) =>
 {
     var result = await query.Handle(chargingHours, cancellationToken);
-    return Results.Ok(result);
-});
+    return result switch
+    {
+        BestChargingWindowResponse window => Results.Ok(window),
+        CarbonIntensityErrorResponse errorResponse => Results.Problem(
+            statusCode: errorResponse.StatusCode == System.Net.HttpStatusCode.BadRequest
+                ? StatusCodes.Status400BadRequest
+                : StatusCodes.Status502BadGateway,
+            title: errorResponse.Error.Code,
+            detail: errorResponse.Error.Message),
+        InvalidChargingDuration error => Results.Problem(
+            statusCode: StatusCodes.Status400BadRequest,
+            title: InvalidChargingDuration.Title,
+            detail: error.Description),
+        ChargingWindowUnavailable error => Results.Problem(
+            statusCode: StatusCodes.Status404NotFound,
+            title: ChargingWindowUnavailable.Title,
+            detail: error.Description),
+        CarbonIntensityUnavailable error => Results.Problem(
+            statusCode: StatusCodes.Status502BadGateway,
+            title: CarbonIntensityUnavailable.Title,
+            detail: error.Description)
+    };
+})
+    .Produces<BestChargingWindowResponse>()
+    .ProducesProblem(StatusCodes.Status400BadRequest)
+    .ProducesProblem(StatusCodes.Status404NotFound)
+    .ProducesProblem(StatusCodes.Status502BadGateway);
 
 app.MapGet("/chargers", (GetChargers query, CancellationToken cancellationToken) =>
     query.Handle(cancellationToken));
@@ -64,18 +105,23 @@ app.MapPost("/bookings", async Task<IResult> (BookingRequest request, Booking bo
     if (!validation.IsValid)
         return Results.ValidationProblem(validation.ToDictionary());
 
-    try
+    var result = await booking.Handle(request, cancellationToken);
+    return result switch
     {
-        var reservation = await booking.Handle(request, cancellationToken);
-        return reservation is null ? Results.NotFound() : Results.Created((string?)null, reservation);
-    }
-    catch (BookingConflictException exception)
-    {
-        return Results.Problem(
+        BookingCreated created => Results.Created((string?)null, created.ReservationId),
+        ChargerNotFound notFound => Results.Problem(
+            statusCode: StatusCodes.Status404NotFound,
+            title: notFound.Title,
+            detail: notFound.Description),
+        BookingTimeConflict conflict => Results.Problem(
             statusCode: StatusCodes.Status409Conflict,
-            title: "Reservation conflict",
-            detail: exception.Message);
-    }
-}).ProducesProblem(StatusCodes.Status409Conflict);
+            title: conflict.Title,
+            detail: conflict.Description)
+    };
+})
+    .Produces<Guid>(StatusCodes.Status201Created)
+    .ProducesValidationProblem()
+    .ProducesProblem(StatusCodes.Status404NotFound)
+    .ProducesProblem(StatusCodes.Status409Conflict);
 
 app.Run();

@@ -12,7 +12,7 @@ public interface ICarbonIntensityApi
 
 public sealed class CarbonIntensityService(ICarbonIntensityApi api, ILogger<CarbonIntensityService> logger)
 {
-    public async Task<IReadOnlyList<Generation>> GetGeneration(DateTimeOffset from, DateTimeOffset to, CancellationToken cancellationToken = default)
+    public async Task<GenerationFetchResult> GetGeneration(DateTimeOffset from, DateTimeOffset to, CancellationToken cancellationToken = default)
     {
         const string format = "yyyy-MM-ddTHH:mmZ";
 
@@ -23,17 +23,30 @@ public sealed class CarbonIntensityService(ICarbonIntensityApi api, ILogger<Carb
 
         if (response.IsSuccessfulWithContent)
         {
-            return response.Content.Generations;
+            return response.Content;
         }
 
-        var errorBody = (response.Error as ApiException)?.Content;
+        var apiException = response.Error as ApiException;
+        CarbonIntensityErrorResponse? errorResponse = null;
+        if (apiException is not null)
+        {
+            apiException.TryGetContentAs(out errorResponse);
+        }
 
         logger.LogError(
             response.Error,
-            "Carbon Intensity API request failed. Status: {StatusCode}. Body: {ErrorBody}",
+            "Carbon Intensity API request failed. Status: {StatusCode}. Code: {ErrorCode}. Message: {ErrorMessage}. Body: {ErrorBody}",
             response.StatusCode,
-            errorBody);
+            errorResponse?.Error?.Code,
+            errorResponse?.Error?.Message,
+            apiException?.Content);
+        
+        if (!string.IsNullOrWhiteSpace(errorResponse?.Error?.Code)
+            && !string.IsNullOrWhiteSpace(errorResponse.Error.Message))
+        {
+            return errorResponse with { StatusCode = response.StatusCode };
+        }
 
-        return [];
+        return new CarbonIntensityUnavailable();
     }
 }
