@@ -5,8 +5,6 @@ using Microsoft.EntityFrameworkCore;
 
 namespace EvChargingPlanner.Api.Features.Booking;
 
-public record BookingRequest(Guid ChargerId, DateTimeOffset StartsAt, int DurationHours);
-
 public class Booking(PlannerDbContext db)
 {
     public async Task<BookingResult> Handle(BookingRequest request, ClaimsPrincipal user, CancellationToken cancellationToken)

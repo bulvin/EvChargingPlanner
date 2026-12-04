@@ -6,10 +6,12 @@ public record RegisterRequest(string? Email, string? Password, string? DisplayNa
 
 public static class RegisterEndpoint
 {
-    public static void AddRegister(this IServiceCollection services)
+    public static IServiceCollection AddRegister(this IServiceCollection services)
     {
         services.AddScoped<Register>();
         services.AddScoped<IValidator<RegisterRequest>, RegisterValidator>();
+
+        return services;
     }
 
     public static void MapRegister(this IEndpointRouteBuilder endpoints)

@@ -28,10 +28,7 @@ public sealed class CarbonIntensityService(ICarbonIntensityApi api, ILogger<Carb
 
         var apiException = response.Error as ApiException;
         CarbonIntensityErrorResponse? errorResponse = null;
-        if (apiException is not null)
-        {
-            apiException.TryGetContentAs(out errorResponse);
-        }
+        apiException?.TryGetContentAs(out errorResponse);
 
         logger.LogError(
             response.Error,

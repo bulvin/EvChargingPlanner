@@ -6,10 +6,12 @@ public record LoginRequest(string? Email, string? Password);
 
 public static class LoginEndpoint
 {
-    public static void AddLogin(this IServiceCollection services)
+    public static IServiceCollection AddLogin(this IServiceCollection services)
     {
         services.AddScoped<Login>();
         services.AddScoped<IValidator<LoginRequest>, LoginValidator>();
+
+        return services;
     }
 
     public static void MapLogin(this IEndpointRouteBuilder endpoints)

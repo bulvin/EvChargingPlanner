@@ -5,7 +5,7 @@ namespace EvChargingPlanner.Api.Features.GetProfile;
 
 public static class GetProfileEndpoint
 {
-    public static void AddGetProfile(this IServiceCollection services) => services.AddScoped<GetProfile>();
+    public static IServiceCollection AddGetProfile(this IServiceCollection services) => services.AddScoped<GetProfile>();
 
     public static void MapGetProfile(this IEndpointRouteBuilder endpoints)
     {
