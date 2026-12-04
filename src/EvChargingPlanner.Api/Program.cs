@@ -17,6 +17,9 @@ using Scalar.AspNetCore;
 
 var builder = WebApplication.CreateBuilder(args);
 
+
+builder.Services.AddOpenApiWithAuth();
+
 builder.Services.AddDbContext<PlannerDbContext>(options =>
 {
     options.UseNpgsql(builder.Configuration.GetConnectionString("Planner"));
@@ -24,13 +27,12 @@ builder.Services.AddDbContext<PlannerDbContext>(options =>
         options.UseSeeding((context, _) => DevelopmentSeed.Apply((PlannerDbContext)context));
 });
 builder.Services.AddAccountAuthentication(builder.Configuration);
-builder.Services.AddRegister();
 builder.Services.AddLogin();
+builder.Services.AddRegister();
 builder.Services.AddGetProfile();
 builder.Services.AddScoped<GetChargers>();
 builder.Services.AddScoped<Booking>();
 builder.Services.AddScoped<IValidator<BookingRequest>, BookingValidator>();
-builder.Services.AddOpenApi();
 builder.Services.AddRefitClient<ICarbonIntensityApi>()
     .ConfigureHttpClient(client => client.BaseAddress = new Uri("https://api.carbonintensity.org.uk"));
 builder.Services.AddScoped<CarbonIntensityService>();
@@ -51,9 +53,9 @@ if (app.Environment.IsDevelopment())
 
 app.UseAuthentication();
 app.UseAuthorization();
-app.MapGetProfile();
 app.MapLogin();
 app.MapRegister();
+app.MapGetProfile();
 
 app.MapGet("/", () => "EvChargingPlanner API works!");
 app.MapGet("/generation-mix", async Task<IResult> (GetGenerationMix query, CancellationToken cancellationToken = default) =>
