@@ -1,3 +1,4 @@
+using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.OpenApi;
@@ -11,6 +12,22 @@ public static class ServiceCollectionExtensions
         services.AddOpenApi(options =>
         {
             options.AddDocumentTransformer<BearerSecuritySchemeTransformer>();
+            options.AddOperationTransformer(async (operation, context, cancellationToken) =>
+            {
+                operation.Responses ??= new OpenApiResponses();
+                if (operation.Responses.ContainsKey("500"))
+                    return;
+
+                var schema = await context.GetOrCreateSchemaAsync(typeof(ProblemDetails), null, cancellationToken);
+                operation.Responses.Add("500", new OpenApiResponse
+                {
+                    Description = "An unexpected server error occurred.",
+                    Content = new Dictionary<string, IOpenApiMediaType>
+                    {
+                        ["application/problem+json"] = new OpenApiMediaType { Schema = schema }
+                    }
+                });
+            });
             options.AddOperationTransformer((operation, context, cancellationToken) =>
             {
                 var metadata = context.Description.ActionDescriptor.EndpointMetadata;
