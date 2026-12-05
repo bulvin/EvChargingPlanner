@@ -1,3 +1,4 @@
+using EvChargingPlanner.Api.Features.GetChargerSlots;
 using EvChargingPlanner.Api.Features.User.Register;
 using EvChargingPlanner.Api.Features.User.Login;
 using EvChargingPlanner.Api.Services.Authentication;
@@ -30,6 +31,7 @@ builder.Services
     .AddLogin()
     .AddRegister()
     .AddGetProfile()
+    .AddGetChargerSlots()
     .AddGetChargers()
     .AddBooking()
     .AddGetBookings()
@@ -62,6 +64,7 @@ app.MapGetProfile();
 app.MapGetGenerationMix();
 app.MapFindBestChargingWindow();
 app.MapGetChargers();
+app.MapGetChargerSlots();
 app.MapBooking();
 app.MapGetBookings();
 app.MapCancelBooking();
@@ -69,3 +72,4 @@ app.MapCancelBooking();
 app.Run();
 
 public partial class Program { }
+
