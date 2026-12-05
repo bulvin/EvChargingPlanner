@@ -28,6 +28,8 @@ public static class GetChargerSlotsEndpoint
 
             return Results.Ok(await query.Handle(request.Id, request.From.ToUniversalTime(), request.To.ToUniversalTime(), ct));
         })
+        .WithTags("Chargers")
+        .WithSummary("Get reserved time slots for a charger within a date range.")
         .RequireAuthorization()
         .Produces(StatusCodes.Status401Unauthorized)
         .Produces<List<BookedSlotResponse>>()
@@ -35,4 +37,3 @@ public static class GetChargerSlotsEndpoint
         .ProducesProblem(StatusCodes.Status404NotFound);
     }
 }
-

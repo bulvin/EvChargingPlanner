@@ -26,6 +26,8 @@ public static class GetBookingsEndpoint
 
             return Results.Ok(await query.Handle(user.GetUserId(), request.Page, request.PageSize, cancellationToken));
         })
+            .WithTags("Reservations")
+            .WithSummary("Get a paginated list of your reservations.")
             .RequireAuthorization()
             .Produces<GetBookingsResponse>()
             .ProducesValidationProblem()

@@ -38,6 +38,8 @@ public static class BookingEndpoint
                     detail: conflict.Description)
             };
         })
+            .WithTags("Reservations")
+            .WithSummary("Create a reservation for a charger.")
             .RequireAuthorization()
             .Produces(StatusCodes.Status401Unauthorized)
             .Produces<Guid>(StatusCodes.Status201Created)

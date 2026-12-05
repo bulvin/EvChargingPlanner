@@ -21,6 +21,8 @@ public static class GetProfileEndpoint
                     detail: error.Description)
             };
         })
+            .WithTags("Profile")
+            .WithSummary("Get the signed-in user profile.")
             .RequireAuthorization()
             .Produces<GetProfileResponse>()
             .ProducesProblem(StatusCodes.Status401Unauthorized);

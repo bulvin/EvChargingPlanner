@@ -30,6 +30,8 @@ public static class RegisterEndpoint
                 InvalidRegistration invalid => Results.ValidationProblem(invalid.Errors)
             };
         })
+            .WithTags("Authentication")
+            .WithSummary("Create a user account.")
             .Produces<RegisterResponse>(StatusCodes.Status201Created)
             .ProducesValidationProblem()
             .ProducesProblem(StatusCodes.Status409Conflict);

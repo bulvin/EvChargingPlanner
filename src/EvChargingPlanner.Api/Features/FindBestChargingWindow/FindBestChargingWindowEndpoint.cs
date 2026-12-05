@@ -42,6 +42,8 @@ public static class FindBestChargingWindowEndpoint
                     detail: error.Description)
             };
         })
+            .WithTags("Energy")
+            .WithSummary("Find the cleanest continuous charging window for a duration of 1–6 hours.")
             .Produces<BestChargingWindowResponse>()
             .ProducesProblem(StatusCodes.Status400BadRequest)
             .ProducesProblem(StatusCodes.Status404NotFound)

@@ -26,6 +26,8 @@ public static class CancelBookingEndpoint
                     title: "Booking already started", detail: "Only bookings that have not started can be cancelled.")
             };
         })
+            .WithTags("Reservations")
+            .WithSummary("Cancel your reservation before it starts.")
             .RequireAuthorization()
             .Produces(StatusCodes.Status204NoContent)
             .Produces(StatusCodes.Status401Unauthorized)

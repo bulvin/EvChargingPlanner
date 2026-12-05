@@ -12,6 +12,7 @@ public static class GetChargersEndpoint
     public static void MapGetChargers(this IEndpointRouteBuilder endpoints)
     {
         endpoints.MapGet("/chargers", (GetChargers query, CancellationToken cancellationToken) =>
-            query.Handle(cancellationToken));
+            query.Handle(cancellationToken)).WithTags("Chargers")
+            .WithSummary("List chargers and their locations.");
     }
 }

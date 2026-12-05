@@ -32,6 +32,8 @@ public static class GetGenerationMixEndpoint
                     detail: error.Description)
             };
         })
+            .WithTags("Energy")
+            .WithSummary("Get daily energy mix averages for today and the next two days.")
             .Produces<GetGenerationMixResponse>()
             .ProducesProblem(StatusCodes.Status400BadRequest)
             .ProducesProblem(StatusCodes.Status502BadGateway);

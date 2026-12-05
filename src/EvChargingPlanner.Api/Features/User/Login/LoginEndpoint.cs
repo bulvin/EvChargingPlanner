@@ -33,6 +33,8 @@ public static class LoginEndpoint
                     detail: error.Description)
             };
         })
+            .WithTags("Authentication")
+            .WithSummary("Sign in and receive an access token.")
             .Produces<LoginResponse>()
             .ProducesProblem(StatusCodes.Status400BadRequest)
             .ProducesValidationProblem();
