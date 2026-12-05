@@ -24,10 +24,11 @@ public class GetGenerationMix(CarbonIntensityService service, TimeProvider timeP
         Dictionary<DateOnly, int> intervalCountPerDay = new();
         Dictionary<DateOnly, Dictionary<string, decimal>> sumsPerDayAndFuel = new();
 
+        HashSet<DateTimeOffset> receivedSlots = new();
+
         foreach (var interval in intervals)
         {
-            if (interval.From < from || interval.From >= to)
-                continue;
+            if (IsInvalidInterval(interval, from, to, receivedSlots)) continue;
 
             var date = DateOnly.FromDateTime(interval.From.UtcDateTime);
             intervalCountPerDay[date] = intervalCountPerDay.GetValueOrDefault(date) + 1;
@@ -69,9 +70,21 @@ public class GetGenerationMix(CarbonIntensityService service, TimeProvider timeP
                     cleanEnergyShare += average;
             }
 
-            days.Add(new DailyGenerationMix(date, averages, Math.Round(cleanEnergyShare, 1)));
+            days.Add(new DailyGenerationMix(date, averages, Math.Round(cleanEnergyShare, 1)) { ReceivedSlots = intervalCount });
         }
 
         return new GetGenerationMixResponse(days);
     }
+
+    private static bool IsInvalidInterval(Generation interval, DateTimeOffset from, DateTimeOffset to,
+        HashSet<DateTimeOffset> receivedSlots)
+    {
+        if (interval.From < from || interval.From >= to
+                                 || interval.To - interval.From != TimeSpan.FromMinutes(30)
+                                 || interval.GenerationMix.Count == 0
+                                 || !receivedSlots.Add(interval.From))
+            return true;
+        return false;
+    }
 }
+

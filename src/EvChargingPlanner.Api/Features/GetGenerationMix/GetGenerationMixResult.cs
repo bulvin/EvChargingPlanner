@@ -6,4 +6,10 @@ public union GetGenerationMixResult(GetGenerationMixResponse, CarbonIntensityErr
 
 public record GetGenerationMixResponse(List<DailyGenerationMix> Days);
 
-public record DailyGenerationMix(DateOnly Date, Dictionary<string, decimal> Averages, decimal? CleanEnergyShare);
+public record DailyGenerationMix(DateOnly Date, Dictionary<string, decimal> Averages, decimal? CleanEnergyShare)
+{
+    public int ReceivedSlots { get; init; }
+    public int ExpectedSlots => 48;
+    public string Completeness => ReceivedSlots == 0 ? "missing" : ReceivedSlots == ExpectedSlots ? "complete" : "partial";
+}
+
