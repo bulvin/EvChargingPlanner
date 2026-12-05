@@ -1,10 +1,31 @@
-﻿services:
+services:
   web.api:
     image: ${DOCKER_REGISTRY-}webapi
     container_name: ev-charging-planner.api
+    depends_on:
+      postgres:
+        condition: service_healthy
     build:
       context: .
       dockerfile: src/EvChargingPlanner.Api/Dockerfile
     ports:
       - "5227:8080"
       - "7029:8081"
+    
+  postgres:
+    image: postgres:18
+    container_name: ev-charging-planner.postgres
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d Planner"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    environment:
+      - POSTGRES_DB=Planner
+      - POSTGRES_USER=postgres
+      - POSTGRES_PASSWORD=postgres
+    volumes:
+      - ./.containers/db:/var/lib/postgresql
+    ports:
+      - "5432:5432"
+
