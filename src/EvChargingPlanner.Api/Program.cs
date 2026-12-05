@@ -1,3 +1,4 @@
+using EvChargingPlanner.Api.Common;
 using EvChargingPlanner.Api.Features.GetChargerSlots;
 using EvChargingPlanner.Api.Features.User.Register;
 using EvChargingPlanner.Api.Features.User.Login;
@@ -44,6 +45,8 @@ builder.Services.AddRefitClient<ICarbonIntensityApi>()
 builder.Services.AddScoped<CarbonIntensityService>();
 
 builder.Services.AddSingleton(TimeProvider.System);
+builder.Services.AddExceptionHandler<GlobalExceptionHandler>();
+builder.Services.AddProblemDetails();
 
 var app = builder.Build();
 
@@ -55,6 +58,7 @@ if (app.Environment.IsDevelopment())
     app.MapScalarApiReference();
 }
 
+app.UseExceptionHandler();
 app.UseAuthentication();
 app.UseAuthorization();
 
