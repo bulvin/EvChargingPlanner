@@ -4,7 +4,7 @@ ASP.NET Core Web API for comparing the electricity generation mix, finding a cle
 
 ## Run locally
 
-Requirements: .NET 11 SDK and/or Docker, PostgreSQL. Run commands from the backend repository root (`EvChargingPlanner`)
+Requirements: .NET 11 SDK and/or Docker, PostgreSQL. Run commands from the backend repository root (EvChargingPlanner)
 
 ### API on the host, PostgreSQL in Docker
 
@@ -33,7 +33,7 @@ Save the generated value, replacing the placeholder:
 
 ```sh
 dotnet user-secrets set "Jwt:SigningKey" "<GENERATED_BASE64_KEY>"
-dotnet run 
+dotnet run
 ```
 
 The API is available at `http://localhost:5227`; interactive documentation is at `http://localhost:5227/scalar/v1`. Development startup applies EF migrations and inserts sample data automatically.
@@ -45,24 +45,11 @@ The API is available at `http://localhost:5227`; interactive documentation is at
 
 ### API and PostgreSQL in Docker
 
-The existing `compose.override.yaml` is configured for Windows: it mounts User Secrets and HTTPS certificates from `%APPDATA%`. It expects `ev-charging-planner.pem` and `ev-charging-planner.key` in `%APPDATA%/ASP.NET/Https`.
-
-If needed, create that directory and export the development certificate:
-
-```sh
-dotnet dev-certs https --trust
-dotnet dev-certs https --export-path "%APPDATA%/ASP.NET/Https/ev-charging-planner.pem" --format PEM --no-password
-```
-
-The `%APPDATA%` syntax above is for Windows Command Prompt; use the corresponding expanded path in another shell. On macOS/Linux, adjust the two host mount paths in the override.
-
-For this mode, change the User Secrets connection string to use `Host=postgres` instead of `Host=localhost`, then run:
+Compose supplies the local database connection (`Host=postgres`) and development JWT settings.
 
 ```sh
 docker compose up --build
 ```
-
-HTTP remains on port 5227; HTTPS is on port 7029. 
 
 ## Design decisions
 
@@ -100,4 +87,3 @@ dotnet ef migrations script --idempotent --project src/EvChargingPlanner.Api --o
 
 -  Profile, JWT authentication, Regier/login
 -  paginated reservation lists.
-
