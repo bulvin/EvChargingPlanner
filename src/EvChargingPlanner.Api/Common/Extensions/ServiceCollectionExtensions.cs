@@ -12,6 +12,11 @@ public static class ServiceCollectionExtensions
         services.AddOpenApi(options =>
         {
             options.AddDocumentTransformer<BearerSecuritySchemeTransformer>();
+            options.AddDocumentTransformer((document, context, cancellationToken) =>
+            {
+                document.Servers = [new OpenApiServer { Url = "/" }];
+                return Task.CompletedTask;
+            });
             options.AddOperationTransformer(async (operation, context, cancellationToken) =>
             {
                 operation.Responses ??= new OpenApiResponses();
@@ -46,3 +51,4 @@ public static class ServiceCollectionExtensions
         return services;
     }
 }
+
