@@ -56,7 +56,18 @@ if (app.Environment.IsDevelopment())
 }
 
 app.MapOpenApi();
-app.MapScalarApiReference("/");
+app.MapScalarApiReference();
+app.MapGet("/", () => Results.Content(
+    """
+    <!doctype html>
+    <html lang="en">
+    <head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>EV Charging Planner API</title></head>
+    <body>
+        <h1>EV Charging Planner API works</h1>
+        <p><a href="/scalar/v1">Open API documentation</a></p>
+    </body>
+    </html>
+    """, "text/html")).ExcludeFromDescription();
 
 app.UseExceptionHandler();
 app.UseAuthentication();
@@ -76,6 +87,7 @@ app.MapCancelBooking();
 app.Run();
 
 public partial class Program { }
+
 
 
 
