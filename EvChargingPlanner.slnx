@@ -3,6 +3,7 @@
     <File Path=".dockerignore" />
     <File Path="compose.override.yaml" />
     <File Path="compose.yaml" />
+    <File Path="README.md" />
     <File Path="scripts/database/001-schema.sql" />
     <File Path="scripts/database/002-demo-data.sql" />
   </Folder>
