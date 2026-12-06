@@ -2,12 +2,12 @@ using Microsoft.AspNetCore.Identity;
 
 namespace EvChargingPlanner.Api.Data;
 
-internal static class DevelopmentSeed
+public static class DevelopmentSeed
 {
     // These credentials are for the Development environment only.
     private const string UserPassword = "Dev!Password123";
 
-    internal static void Apply(PlannerDbContext db)
+    public static void Apply(PlannerDbContext db)
     {
         Charger[] examples =
         [
@@ -64,3 +64,4 @@ internal static class DevelopmentSeed
         db.SaveChanges();
     }
 }
+
