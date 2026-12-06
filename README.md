@@ -45,7 +45,7 @@ The API is available at `http://localhost:5227`; interactive documentation is at
 
 ### API and PostgreSQL in Docker
 
-Compose supplies the local database connection (`Host=postgres`) and development JWT settings.
+Make sure your .NET user secrets include a database connection string with Host=postgres and the development JWT settings.
 
 ```sh
 docker compose up --build
