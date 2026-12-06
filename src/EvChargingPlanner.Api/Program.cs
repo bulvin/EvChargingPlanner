@@ -20,6 +20,7 @@ using Scalar.AspNetCore;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddOpenApiWithAuth();
+builder.Services.AddFrontendCors(builder.Configuration);
 
 builder.Services.AddDbContext<PlannerDbContext>(options =>
 {
@@ -70,6 +71,7 @@ app.MapGet("/", () => Results.Content(
     """, "text/html")).ExcludeFromDescription();
 
 app.UseExceptionHandler();
+app.UseCors();
 app.UseAuthentication();
 app.UseAuthorization();
 
@@ -87,6 +89,7 @@ app.MapCancelBooking();
 app.Run();
 
 public partial class Program { }
+
 
 
 
